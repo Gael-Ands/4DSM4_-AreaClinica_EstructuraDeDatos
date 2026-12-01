@@ -1,0 +1,114 @@
+/**
+ * Archivo: estilo.css (Web Pages/RecetasServicio/Interfaz/estilo.css)
+ * Paleta Pistacho aplicada a la estructura de estilos.css
+ */
+
+:root {
+    --pistacho-oscuro: #688F4D;
+    --pistacho-medio: #88B06D;
+    --pistacho-suave: #A6CC8F;
+    --pistacho-claro: #C6E6B3;
+    --menta-pastel: #DBF2CE;
+    --crema-verde: #EBFAE3;
+    --blanco-pistacho: #F8FFF5;
+    --texto-principal: #23331A;
+    --texto-secundario: #465C36;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: var(--crema-verde);
+    color: var(--texto-principal);
+    margin: 0;
+    padding: 30px;
+}
+
+.contenedor {
+    max-width: 650px;
+    margin: 30px auto;
+    padding: 30px;
+    background-color: var(--blanco-pistacho);
+    border: 1px solid var(--pistacho-claro);
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(104, 143, 77, 0.16);
+}
+
+h1, h2 {
+    text-align: center;
+    color: var(--pistacho-oscuro);
+}
+
+h3 {
+    color: var(--pistacho-oscuro);
+}
+
+label {
+    display: block;
+    margin-top: 18px;
+    font-weight: bold;
+    color: var(--texto-secundario);
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin-top: 7px;
+    box-sizing: border-box;
+    border: 1px solid var(--pistacho-suave);
+    border-radius: 6px;
+    font-size: 15px;
+    background-color: #ffffff;
+    color: var(--texto-principal);
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--pistacho-oscuro);
+    box-shadow: 0 0 0 3px rgba(166, 204, 143, 0.35);
+}
+
+textarea {
+    resize: vertical;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 18px;
+    border: none;
+    border-radius: 6px;
+    background-color: var(--pistacho-medio);
+    color: var(--blanco-pistacho);
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+button:hover {
+    background-color: var(--pistacho-oscuro);
+}
+
+.resultado {
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 8px;
+    background-color: var(--menta-pastel);
+    border: 1px solid var(--pistacho-suave);
+    color: var(--texto-principal);
+}
+
+#noEncontrado {
+    background-color: #fff0e5;
+    border-color: #f3c6a5;
+}
+
+.oculto {
+    display: none;
+}
+
+hr {
+    margin-top: 30px;
+    border: 0;
+    border-top: 1px solid var(--pistacho-claro);
+}
