@@ -151,6 +151,66 @@ body {
     margin: 0.25rem 0;
 }
 
+.observacion {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #d8e4dc;
+}
+
+.observacion h4 {
+    margin: 0.25rem 0 0.75rem;
+    color: #1d5138;
+}
+
+.lista-observacion {
+    padding-left: 1.5rem;
+}
+
+.lista-observacion li {
+    margin: 0.75rem 0;
+    overflow-wrap: anywhere;
+}
+
+.lista-observacion li form {
+    margin-top: 0.4rem;
+}
+
+.form-observacion {
+    display: grid;
+    gap: 0.65rem;
+    margin-top: 0.75rem;
+}
+
+.form-observacion label {
+    display: grid;
+    gap: 0.35rem;
+    color: #526459;
+    font-weight: 700;
+}
+
+.form-observacion input {
+    width: 100%;
+    padding: 0.65rem;
+    border: 1px solid #b8c9bd;
+    border-radius: 6px;
+    font: inherit;
+}
+
+.observacion button {
+    padding: 0.65rem 0.8rem;
+    border: 0;
+    border-radius: 6px;
+    background: #205843;
+    color: #ffffff;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+}
+
+.observacion .boton-desocupar {
+    background: #a12622;
+}
+
 .acciones {
     margin-top: auto;
     padding-top: 0.5rem;

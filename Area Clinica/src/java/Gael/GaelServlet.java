@@ -31,6 +31,7 @@ public class GaelServlet extends HttpServlet {
         request.setCharacterEncoding("UTF-8");
         String accion = request.getParameter("accion");
         String claveMedico = request.getParameter("medico");
+        boolean consultandoPadron = false;
 
         try {
             ConsultoriosGenerales consultorios =
@@ -87,16 +88,90 @@ public class GaelServlet extends HttpServlet {
                     );
                     request.setAttribute("tipoMensaje", "error");
                 }
+            } else if ("agregarObservacion".equals(accion)) {
+                String nss = request.getParameter("nss");
+                if (nss == null || !nss.trim().matches("\\d{11}")) {
+                    request.setAttribute(
+                            "mensaje", "Ingresa un NSS válido de 11 dígitos."
+                    );
+                    request.setAttribute("tipoMensaje", "error");
+                } else {
+                    consultandoPadron = true;
+                    Paciente paciente = Paciente.buscarPorNss(nss.trim());
+                    if (paciente == null) {
+                        request.setAttribute(
+                                "mensaje",
+                                "No se encontró un paciente con NSS vigente."
+                        );
+                        request.setAttribute("tipoMensaje", "error");
+                    } else {
+                        ConsultoriosGenerales.ResultadoObservacion resultado =
+                                consultorios.agregarAObservacion(
+                                        claveMedico, paciente
+                                );
+                        switch (resultado) {
+                            case AGREGADO:
+                                request.setAttribute(
+                                        "mensaje",
+                                        "Paciente agregado a observación."
+                                );
+                                request.setAttribute("tipoMensaje", "exito");
+                                break;
+                            case PACIENTE_DUPLICADO:
+                                request.setAttribute(
+                                        "mensaje",
+                                        "Este paciente ya está en observación con este médico."
+                                );
+                                request.setAttribute("tipoMensaje", "error");
+                                break;
+                            default:
+                                request.setAttribute(
+                                        "mensaje", "No se encontró el médico."
+                                );
+                                request.setAttribute("tipoMensaje", "error");
+                                response.setStatus(
+                                        HttpServletResponse.SC_NOT_FOUND
+                                );
+                                break;
+                        }
+                    }
+                }
+            } else if ("darAltaObservacion".equals(accion)) {
+                String nss = request.getParameter("nss");
+                if (nss == null || !nss.trim().matches("\\d{11}")) {
+                    request.setAttribute(
+                            "mensaje", "Ingresa un NSS válido de 11 dígitos."
+                    );
+                    request.setAttribute("tipoMensaje", "error");
+                } else if (consultorios.darDeAltaObservacion(
+                        claveMedico, nss.trim())) {
+                    request.setAttribute(
+                            "mensaje",
+                            "Paciente dado de alta de observación."
+                    );
+                    request.setAttribute("tipoMensaje", "exito");
+                } else {
+                    request.setAttribute(
+                            "mensaje",
+                            "No se encontró ese NSS en la lista de observación."
+                    );
+                    request.setAttribute("tipoMensaje", "error");
+                }
             } else {
                 request.setAttribute("mensaje", "Acción no válida.");
                 request.setAttribute("tipoMensaje", "error");
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             }
         } catch (IOException ex) {
-            log("No se pudieron cargar los consultorios de medicina general.", ex);
+            log(consultandoPadron
+                    ? "No se pudo consultar el padrón de asegurados."
+                    : "No se pudieron cargar los consultorios de medicina general.",
+                    ex);
             request.setAttribute(
                     "mensaje",
-                    "No se pudo consultar el catálogo de médicos. Inténtalo más tarde."
+                    consultandoPadron
+                    ? "No se pudo consultar el padrón. Inténtalo más tarde."
+                    : "No se pudo consultar el catálogo de médicos. Inténtalo más tarde."
             );
             request.setAttribute("tipoMensaje", "error");
         }

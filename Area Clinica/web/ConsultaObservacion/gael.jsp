@@ -1,11 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%
-    if (request.getAttribute("consultorios") == null
-            && request.getAttribute("errorCatalogo") == null) {
-        response.sendRedirect(request.getContextPath() + "/gael");
-        return;
-    }
-
     java.util.List<gael.ConsultorioGeneral> consultorios =
             (java.util.List<gael.ConsultorioGeneral>) request.getAttribute("consultorios");
     java.util.List<rogelio.Paciente> pacientesEnFila =
@@ -49,10 +43,7 @@
         <p>Consultorios de medicina general</p>
         <nav class="indice" aria-label="Navegación principal">
             <a href="<%= request.getContextPath() %>/ConsultaObservacion/fila.html">Fila</a>
-            <a href="<%= request.getContextPath() %>/ConsultaObservacion/baruch.html">Baruch</a>
             <a href="<%= request.getContextPath() %>/rogelio">Rogelio</a>
-            <a href="<%= request.getContextPath() %>/ConsultaObservacion/suares.html">Suares</a>
-            <a href="<%= request.getContextPath() %>/ConsultaObservacion/piches.html">Piches</a>
             <a href="<%= request.getContextPath() %>/gael" aria-current="page">Gael</a>
         </nav>
     </header>
@@ -135,6 +126,53 @@
                                     </button>
                                 </form>
                             </div>
+
+                            <section class="observacion"
+                                    aria-label="Pacientes en observación de <%= escaparHtmlGael(medico.getNombre()) %>">
+                                <h4>Pacientes en observación</h4>
+                                <% if (consultorio.getPacientesEnObservacion().isEmpty()) { %>
+                                    <p>No hay pacientes en observación.</p>
+                                <% } else { %>
+                                    <ol class="lista-observacion">
+                                        <% for (rogelio.Paciente paciente
+                                                : consultorio.getPacientesEnObservacion()) { %>
+                                            <li>
+                                                <span>
+                                                    <strong><%= escaparHtmlGael(paciente.getNombre()) %></strong>
+                                                    — NSS: <%= escaparHtmlGael(paciente.getNss()) %>
+                                                </span>
+                                                <form method="post"
+                                                        action="<%= request.getContextPath() %>/gael">
+                                                    <input type="hidden" name="accion"
+                                                            value="darAltaObservacion">
+                                                    <input type="hidden" name="medico"
+                                                            value="<%= escaparHtmlGael(medico.getClave()) %>">
+                                                    <input type="hidden" name="nss"
+                                                            value="<%= escaparHtmlGael(paciente.getNss()) %>">
+                                                    <button class="boton-desocupar" type="submit">
+                                                        Dar de alta
+                                                    </button>
+                                                </form>
+                                            </li>
+                                        <% } %>
+                                    </ol>
+                                <% } %>
+                                <form class="form-observacion" method="post"
+                                        action="<%= request.getContextPath() %>/gael">
+                                    <input type="hidden" name="accion"
+                                            value="agregarObservacion">
+                                    <input type="hidden" name="medico"
+                                            value="<%= escaparHtmlGael(medico.getClave()) %>">
+                                    <label>
+                                        NSS del paciente
+                                        <input name="nss" type="text"
+                                                inputmode="numeric" maxlength="11"
+                                                pattern="[0-9]{11}"
+                                                placeholder="11 dígitos" required>
+                                    </label>
+                                    <button type="submit">Agregar a observación</button>
+                                </form>
+                            </section>
                         </article>
                     <% } %>
                 </div>
