@@ -47,7 +47,7 @@ async function cargarPadron() {
 
         const json = await respuesta.json();
 
-        // Validar que el JSON traiga el arreglo esperado
+        // validacion de que el JSON traiga el arreglo esperado
         const listaRegistros = Array.isArray(json.datos) ? json.datos : (Array.isArray(json) ? json : null);
         if (!listaRegistros) {
             throw new Error("Formato de datos inesperado en la respuesta del servidor.");
