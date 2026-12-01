@@ -170,6 +170,19 @@
                                                 pattern="[0-9]{11}"
                                                 placeholder="11 dígitos" required>
                                     </label>
+                                    <label>
+                                        Motivo de consulta
+                                        <input name="motivo" type="text" required>
+                                    </label>
+                                    <label>
+                                        Diagnóstico
+                                        <textarea name="diagnostico" rows="3"
+                                                required></textarea>
+                                    </label>
+                                    <label>
+                                        Indicaciones (opcional)
+                                        <textarea name="indicaciones" rows="3"></textarea>
+                                    </label>
                                     <button type="submit">Agregar a observación</button>
                                 </form>
                             </section>

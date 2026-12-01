@@ -32,6 +32,7 @@ public class GaelServlet extends HttpServlet {
         String accion = request.getParameter("accion");
         String claveMedico = request.getParameter("medico");
         boolean consultandoPadron = false;
+        boolean publicandoConsulta = false;
 
         try {
             ConsultoriosGenerales consultorios =
@@ -90,14 +91,26 @@ public class GaelServlet extends HttpServlet {
                 }
             } else if ("agregarObservacion".equals(accion)) {
                 String nss = request.getParameter("nss");
+                String motivo = request.getParameter("motivo");
+                String diagnostico = request.getParameter("diagnostico");
+                String indicaciones = request.getParameter("indicaciones");
                 if (nss == null || !nss.trim().matches("\\d{11}")) {
                     request.setAttribute(
                             "mensaje", "Ingresa un NSS válido de 11 dígitos."
                     );
                     request.setAttribute("tipoMensaje", "error");
+                } else if (motivo == null || motivo.trim().isEmpty()
+                        || diagnostico == null
+                        || diagnostico.trim().isEmpty()) {
+                    request.setAttribute(
+                            "mensaje",
+                            "Ingresa el motivo y el diagnóstico de la consulta."
+                    );
+                    request.setAttribute("tipoMensaje", "error");
                 } else {
                     consultandoPadron = true;
                     Paciente paciente = Paciente.buscarPorNss(nss.trim());
+                    consultandoPadron = false;
                     if (paciente == null) {
                         request.setAttribute(
                                 "mensaje",
@@ -111,9 +124,25 @@ public class GaelServlet extends HttpServlet {
                                 );
                         switch (resultado) {
                             case AGREGADO:
+                                publicandoConsulta = true;
+                                try {
+                                    ConsultasApi.registrarConsulta(
+                                            paciente.getNss(),
+                                            motivo.trim(),
+                                            diagnostico.trim(),
+                                            indicaciones,
+                                            claveMedico
+                                    );
+                                } catch (IOException ex) {
+                                    consultorios.darDeAltaObservacion(
+                                            claveMedico, paciente.getNss()
+                                    );
+                                    throw ex;
+                                }
+                                publicandoConsulta = false;
                                 request.setAttribute(
                                         "mensaje",
-                                        "Paciente agregado a observación."
+                                        "Paciente agregado a observación y consulta registrada."
                                 );
                                 request.setAttribute("tipoMensaje", "exito");
                                 break;
@@ -163,15 +192,19 @@ public class GaelServlet extends HttpServlet {
                 response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             }
         } catch (IOException ex) {
-            log(consultandoPadron
-                    ? "No se pudo consultar el padrón de asegurados."
-                    : "No se pudieron cargar los consultorios de medicina general.",
+            log(publicandoConsulta
+                    ? "No se pudo registrar la consulta del paciente."
+                    : consultandoPadron
+                            ? "No se pudo consultar el padrón de asegurados."
+                            : "No se pudieron cargar los consultorios de medicina general.",
                     ex);
             request.setAttribute(
                     "mensaje",
-                    consultandoPadron
-                    ? "No se pudo consultar el padrón. Inténtalo más tarde."
-                    : "No se pudo consultar el catálogo de médicos. Inténtalo más tarde."
+                    publicandoConsulta
+                    ? "No se pudo registrar la consulta en el expediente. Inténtalo más tarde."
+                    : consultandoPadron
+                            ? "No se pudo consultar el padrón. Inténtalo más tarde."
+                            : "No se pudo consultar el catálogo de médicos. Inténtalo más tarde."
             );
             request.setAttribute("tipoMensaje", "error");
         }

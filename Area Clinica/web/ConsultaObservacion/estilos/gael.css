@@ -188,7 +188,8 @@ body {
     font-weight: 700;
 }
 
-.form-observacion input {
+.form-observacion input,
+.form-observacion textarea {
     width: 100%;
     padding: 0.65rem;
     border: 1px solid #b8c9bd;
