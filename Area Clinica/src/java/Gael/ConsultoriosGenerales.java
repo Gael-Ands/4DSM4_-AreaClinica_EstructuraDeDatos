@@ -34,10 +34,15 @@ public final class ConsultoriosGenerales {
     private final Map<String, MedicoGeneral> medicos = new LinkedHashMap<>();
     private final Map<String, Paciente> pacientesPorMedico =
             new LinkedHashMap<>();
+    private final Map<String, ListaObservacion> pacientesEnObservacion =
+            new LinkedHashMap<>();
 
     private ConsultoriosGenerales(List<MedicoGeneral> medicos) {
         for (MedicoGeneral medico : medicos) {
             this.medicos.put(medico.getClave(), medico);
+            pacientesEnObservacion.put(
+                    medico.getClave(), new ListaObservacion()
+            );
         }
     }
 
@@ -122,10 +127,35 @@ public final class ConsultoriosGenerales {
         List<ConsultorioGeneral> consultorios = new ArrayList<>();
         for (MedicoGeneral medico : medicos.values()) {
             consultorios.add(new ConsultorioGeneral(
-                    medico, pacientesPorMedico.get(medico.getClave())
+                    medico,
+                    pacientesPorMedico.get(medico.getClave()),
+                    pacientesEnObservacion.get(medico.getClave()).recorrer()
             ));
         }
         return Collections.unmodifiableList(consultorios);
+    }
+
+    public synchronized ResultadoObservacion agregarAObservacion(
+            String claveMedico, Paciente paciente) {
+        ListaObservacion lista = pacientesEnObservacion.get(claveMedico);
+        if (lista == null) {
+            return ResultadoObservacion.MEDICO_NO_ENCONTRADO;
+        }
+        return lista.insertar(paciente)
+                ? ResultadoObservacion.AGREGADO
+                : ResultadoObservacion.PACIENTE_DUPLICADO;
+    }
+
+    public synchronized boolean darDeAltaObservacion(
+            String claveMedico, String nss) {
+        ListaObservacion lista = pacientesEnObservacion.get(claveMedico);
+        return lista != null && lista.eliminarPorNss(nss);
+    }
+
+    public enum ResultadoObservacion {
+        AGREGADO,
+        PACIENTE_DUPLICADO,
+        MEDICO_NO_ENCONTRADO
     }
 
     public synchronized ResultadoOcupacion ocupar(
